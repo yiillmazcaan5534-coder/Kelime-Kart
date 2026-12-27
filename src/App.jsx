@@ -20,6 +20,7 @@ import { getMasteredCount, getWordKey, loadProgress, saveProgress, updateWordPro
 
 import Focus from './Focus.jsx'
 import Grammar from './Grammar.jsx'
+import Elat from './Elat.jsx'
 import { focusList } from './focus'
 
 const retired = [
@@ -75,6 +76,7 @@ function App() {
   const [lists, setLists] = useState(loadLists)
   const [activeListId, setActiveListId] = useState(null)
   const [grammar,setGrammar]=useState(false)
+  const [elat,setElat]=useState(false)
   const grammarBack=useRef(null)
   function addGrammarWord(word){
     if(lists.some(l=>l.words.some(w=>w.english.trim().toLowerCase()===word.english.toLowerCase()))) return 'Bu kelime zaten listelerinde.'
@@ -171,10 +173,12 @@ function App() {
   }
 
   if(grammar)return <Grammar backRef={grammarBack} addWord={addGrammarWord} exit={()=>setGrammar(false)}/>
+  if(elat)return <Elat backRef={grammarBack} exit={()=>setElat(false)} lists={lists} progress={progress} setProgress={setProgress}/>
   return <main className="app-shell">
     <header className="topbar"><div className="brand-mark">K</div><span>KelimeKart</span><button className="grammar-tab" onClick={()=>{setGrammar(true);window.scrollTo(0,0)}}>Grammar →</button></header>
     {exitHint && <div className="exit-hint">Çıkmak için geri tuşuna tekrar bas</div>}
     <section className="welcome"><h1>Kelime kartlarım</h1></section>
+    <button className="elLaunch" onClick={()=>setElat(true)}>ELAT 100/100 <span>7 günlük kelime planı →</span></button>
     <section className="daily-goal"><span>BUGÜNKÜ HEDEF</span><strong>{Math.min(studiedToday, 15)} <i>/ 15 kelime</i></strong><div><b style={{ width: `${Math.min(studiedToday / 15 * 100, 100)}%` }} /></div><small>{studiedToday >= 15 ? 'Bugünkü hedef tamam, kral! ✦' : `${15 - studiedToday} kelime daha, hedef biter.`}</small></section>
     {dailyReviewList.words.length > 0 && <section className="review-section"><button className="review-card" onClick={() => setActiveListId('daily-review')}><span>BUGÜNÜN TEKRARI</span><strong>{dailyReviewList.words.length} kelime seni bekliyor</strong><b>Başla →</b></button></section>}
     {troubleList.words.length > 0 && <section className="review-section"><button className="review-card trouble-card" onClick={() => setActiveListId('trouble-words')}><span>✦ YANLIŞ DEFTERİ</span><strong>{troubleList.words.length} kelimeye tekrar bak</strong><b>Hallet →</b></button></section>}

@@ -1,0 +1,140 @@
+.elLaunch,
+.elat .elHero {
+  background: linear-gradient(120deg, #17396b, #104959);
+  border: 1px solid #377394;
+  border-radius: 22px;
+}
+.elLaunch {
+  width: 100%;
+  padding: 19px 16px;
+  margin: 0 0 16px;
+  color: #ffe180;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+  font-size: 16px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.elLaunch span {
+  color: #deefff;
+  font-size: 14px;
+}
+.elat {
+  display: block;
+  color: #eef7ff;
+  line-height: 1.5;
+  padding-bottom: 100px;
+  overflow-wrap: anywhere;
+}
+.elat header,
+.elat .elRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.elat header {
+  margin-bottom: 28px;
+}
+.elat em,
+.elat b {
+  color: #ffd574;
+  font-style: normal;
+}
+.elat h1 {
+  font-size: clamp(28px, 6vw, 40px);
+  line-height: 1.15;
+  margin: 10px 0 18px;
+}
+.elat h2 {
+  font-size: 23px;
+  line-height: 1.3;
+  margin: 22px 0 12px;
+}
+.elat h3 {
+  font-size: 18px;
+  margin: 16px 0 8px;
+}
+.elat p {
+  color: #c1d5e7;
+  margin: 10px 0;
+}
+.elat strong {
+  color: white;
+}
+.elat small {
+  color: #a3dfff;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+.elat section {
+  border: 1px solid #26445e;
+  padding: 20px;
+  background: #10263d;
+  border-radius: 22px;
+  margin: 15px 0;
+}
+.elat button,
+.elat input,
+.elat summary,
+.elat .elRow {
+  border-radius: 14px;
+  background: #173451;
+  border: 1px solid #32516f;
+  color: #ecf6ff;
+  min-height: 46px;
+  font: inherit;
+  padding: 11px 13px;
+  cursor: pointer;
+  margin: 4px 0;
+}
+.elat button:disabled {
+  opacity: 0.38;
+  cursor: default;
+}
+.elat input {
+  display: block;
+  width: 100%;
+  cursor: text;
+  background: #07192d;
+}
+.elat .elRow {
+  width: 100%;
+  text-align: left;
+  margin: 8px 0;
+}
+.elat .elRow span {
+  margin-left: auto;
+  font-size: 14px;
+  color: #add5ec;
+}
+.elat .prime {
+  background: #abe6ff;
+  color: #092438;
+  width: 100%;
+  font-weight: 750;
+}
+.elat .elGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+.elat .elGrid button {
+  margin: 0;
+}
+.elat progress {
+  width: 100%;
+  height: 9px;
+  accent-color: #73e8c1;
+  margin: 10px 0;
+}
+.elat header button {
+  font-size: 14px;
+  padding: 8px 12px;
+}
+.elat details {
+  margin-top: 14px;
+}
