@@ -1,3 +1,5 @@
+import { focusList } from './focus.js'
+
 const progressKey = 'kelimekart-progress-v1'
 
 export function getWordKey(listId, word) {
@@ -16,6 +18,17 @@ export function updateWordProgress(current, listId, word, result) {
   const key = getWordKey(word.reviewListId || listId, word)
   const previous = current[key] || { streak: 0, correct: 0, wrong: 0, nextReviewAt: null }
   const now = Date.now()
+  if ((word.reviewListId || listId) === focusList.id) {
+    const wrong = result === 'again'
+    const intervals = [1, 3, 7, 14, 30]
+    const step = wrong ? 0 : Math.min(previous.step == null ? 0 :
+      previous.step + Number(now >= previous.nextReviewAt), intervals.length - 1)
+    const due = new Date(now)
+    due.setDate(due.getDate() + intervals[step])
+    const nextReviewAt = !wrong && previous.nextReviewAt > now ? previous.nextReviewAt : due.getTime()
+    return {...current, [key]: {...previous, step, nextReviewAt, lastStudiedAt: now,
+      streak: wrong ? 0 : step + 1, correct: previous.correct + Number(!wrong), wrong: previous.wrong + Number(wrong)}}
+  }
   if (result === 'again') return { ...current, [key]: { ...previous, streak: 0, wrong: previous.wrong + 1, nextReviewAt: now + 86400000, lastStudiedAt: now } }
 
   const streak = previous.streak + 1

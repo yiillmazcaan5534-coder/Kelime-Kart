@@ -1,0 +1,20 @@
+.focus .choices{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:24px 0 14px}
+.focus nav,.focus .line{display:flex;flex-wrap:wrap;gap:5px}
+.focus button:not(.icon-button,.study-button){padding:10px;border:1px solid #89cfff44;border-radius:13px;background:#173958;color:#e5f5ff;font-size:14px;font-weight:700}
+.focus button[aria-pressed=true],.focus article .check:not(:disabled){background:#ffda69;color:#112844}
+.focus article{margin-top:22px;padding:clamp(17px,5vw,32px);background:#f1f8ff;color:#142f48;border-radius:25px;line-height:1.5;overflow-wrap:anywhere}
+.focus article h1{margin-top:18px}
+.focus h3{font-size:15px;color:#22638f;margin:19px 0 6px}
+.focus article p{color:#42627e;margin:8px 0 14px}
+.focus b{color:#142f48}
+.focus aside,.focus .line{padding:14px;background:#d9ebfc;border-radius:15px}
+.focus .line{min-height:62px;margin-bottom:12px}
+.focus summary{cursor:pointer;color:#22638f}
+.focus .tools{display:flex;gap:6px;align-items:center}
+.focus .tools span{margin-right:auto;font-size:14px}
+.focus article input,.focus article .check{width:100%;padding:15px;border:1px solid #aac5da;border-radius:14px;font-size:16px;margin-top:10px}
+.focus article button{margin:2px}
+.focus button:disabled{opacity:.38}
+.focus .study-button{margin:0 0 25px}
+.review-section+.review-section{margin-top:12px}
+.mode-picker{max-height:90dvh;overflow:auto}

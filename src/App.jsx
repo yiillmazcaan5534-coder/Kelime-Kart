@@ -13,12 +13,17 @@ import StudySession from './StudySession'
 import SpellingSession from './SpellingSession'
 import QuizSession from './QuizSession'
 import SentenceSession from './SentenceSession'
-import MidtermDetail from './MidtermDetail'
+import { dailyList } from './dailyWords'
 import { a1WordLists } from './a1WordLists'
 import { midtermList } from './midtermWords'
 import { getMasteredCount, getWordKey, loadProgress, saveProgress, updateWordProgress } from './progress'
 
-const starterLists = [
+import Focus from './Focus.jsx'
+import { focusList } from './focus'
+
+const retired = [
+  { id: 'unit-3', words: [{english:'phone',turkish:'telefon'},{english:'borrow',turkish:'ödünç almak'}] },
+  { id: 'phrases', words: [{english:'by the way',turkish:'bu arada'}] },
   { id: 'starter-core', title: 'Temel Kelimeler', accent: 'blue', words: [
     { english: 'question', pronunciation: 'kuesçın', turkish: 'soru' },
     { english: 'answer', pronunciation: 'ensır', turkish: 'cevap' },
@@ -35,12 +40,31 @@ const starterLists = [
   midtermList,
 ]
 
+function prepareLists(stored) {
+  const lists = []
+  for (const list of stored) {
+    const original = retired.find(item => item.id === list.id)
+    if (!original || list.personal) {
+      lists.push(list.id === focusList.id ? focusList : list)
+      continue
+    }
+    // Keep personal additions, even a second copy of an original card.
+    const remaining = [...original.words]
+    const words = list.words.filter(word => {
+      const index = remaining.findIndex(w => w.english === word.english && w.turkish === word.turkish)
+      if (index < 0) return true
+      remaining.splice(index, 1)
+      return false
+    })
+    if (words.length) lists.push({...list, title: 'Eklediklerim · ' + list.title, id: list.id, words, isMidterm: false, personal: true})
+  }
+  const defaults = [focusList,dailyList]
+  if (lists.some(item => item.id === dailyList.id)) return lists
+  return [...defaults,...lists.filter(item => item.id !== focusList.id)]
+}
+
 function loadLists() {
-  const stored = JSON.parse(localStorage.getItem('kelimekart-lists'))
-  if (!stored) return starterLists
-  const withoutOldDemos = stored.filter((list) => !['unit-3', 'phrases'].includes(list.id))
-  const missingStarterLists = starterLists.filter((starter) => !withoutOldDemos.some((list) => list.id === starter.id))
-  return [...withoutOldDemos, ...missingStarterLists]
+  return prepareLists(JSON.parse(localStorage.getItem('kelimekart-lists')) || [])
 }
 
 const favoritesKey = 'kelimekart-favorites-v1'
@@ -50,7 +74,6 @@ function App() {
   const [lists, setLists] = useState(loadLists)
   const [activeListId, setActiveListId] = useState(null)
   const [studyMode, setStudyMode] = useState(null)
-  const [sessionList, setSessionList] = useState(null)
   const [isCreatingList, setIsCreatingList] = useState(false)
   const [listName, setListName] = useState('')
   const [newListShuffle, setNewListShuffle] = useState(false)
@@ -78,7 +101,7 @@ function App() {
     let listener
     const register = async () => {
       listener = await NativeApp.addListener('backButton', () => {
-        if (studyMode) { setStudyMode(null); setSessionList(null); return }
+        if (studyMode) { setStudyMode(null); return }
         if (isCreatingList) { setIsCreatingList(false); return }
         if (activeListId) { setActiveListId(null); return }
         const now = Date.now()
@@ -102,7 +125,7 @@ function App() {
   const favoriteList = useMemo(() => ({ id: 'favorite-words', title: 'Yıldızlı kelimeler', accent: 'violet', shuffle: true, words: lists.flatMap((list) => list.words.filter((word) => favorites[getWordKey(list.id, word)]).map((word) => ({ ...word, reviewListId: list.id }))) }), [lists, favorites])
   const troubleList = useMemo(() => ({ id: 'trouble-words', title: 'Yanlış Defteri', accent: 'green', shuffle: true, words: lists.flatMap((list) => list.words.filter((word) => { const item = progress[getWordKey(list.id, word)]; return (item?.wrong || 0) >= 2 && (item?.wrong || 0) > (item?.correct || 0) }).map((word) => ({ ...word, reviewListId: list.id }))) }), [lists, progress])
   const activeList = activeListId === 'daily-review' ? dailyReviewList : activeListId === 'favorite-words' ? favoriteList : activeListId === 'trouble-words' ? troubleList : lists.find((list) => list.id === activeListId)
-  const listForStudy = sessionList || activeList
+  const listForStudy = activeList
   const studiedToday = useMemo(() => { const today = new Date().toDateString(); return Object.values(progress).filter((item) => item.lastStudiedAt && new Date(item.lastStudiedAt).toDateString() === today).length }, [progress])
 
   function addList(event) { event.preventDefault(); const title = listName.trim(); if (!title) return; setLists((current) => [...current, { id: crypto.randomUUID(), title, accent: 'green', shuffle: newListShuffle, words: [] }]); setListName(''); setNewListShuffle(false); setIsCreatingList(false) }
@@ -116,15 +139,16 @@ function App() {
   function beginReorder(event, id) { reorderTimer.current = window.setTimeout(() => { justReordered.current = true; draggingListId.current = id; setDraggingId(id); navigator.vibrate?.(18) }, 1200) }
   function moveReorder(event) { if (!draggingListId.current) return; dragPointer.current = { x: event.clientX, y: event.clientY }; moveDraggedList(); const edge = 115; const direction = event.clientY < edge ? -1 : event.clientY > window.innerHeight - edge ? 1 : 0; autoScrollDirection.current = direction; if (direction && !autoScrollFrame.current) autoScrollFrame.current = window.requestAnimationFrame(runAutoScroll) }
   function endReorder() { window.clearTimeout(reorderTimer.current); draggingListId.current = null; dragPointer.current = null; autoScrollDirection.current = 0; if (autoScrollFrame.current) window.cancelAnimationFrame(autoScrollFrame.current); autoScrollFrame.current = null; setDraggingId(null); window.setTimeout(() => { justReordered.current = false }, 0) }
-  function endStudy() { setStudyMode(null); setSessionList(null) }
-  function startMidtermStudy(mode, list) { setSessionList(list); setStudyMode(mode) }
+  function endStudy() { setStudyMode(null) }
 
   if (studyMode === 'flashcards' && listForStudy) return <StudySession list={listForStudy} onExit={endStudy} onResult={recordResult} isFavorite={(word) => favorites[getWordKey(word.reviewListId || activeList.id, word)]} onToggleFavorite={toggleFavorite} />
   if (studyMode === 'spelling' && listForStudy) return <SpellingSession list={listForStudy} onExit={endStudy} onResult={recordResult} />
   if (studyMode === 'reverse-spelling' && listForStudy) return <SpellingSession list={listForStudy} onExit={endStudy} onResult={recordResult} direction="en-to-tr" />
   if (studyMode === 'quiz' && listForStudy) return <QuizSession list={listForStudy} onExit={endStudy} onResult={recordResult} />
   if (studyMode === 'sentences' && listForStudy) return <SentenceSession list={listForStudy} onExit={endStudy} onResult={recordResult} />
-  if (activeList?.isMidterm) return <MidtermDetail list={activeList} progress={progress} onBack={() => setActiveListId(null)} onStart={startMidtermStudy} />
+  if (activeListId === focusList.id) return <Focus list={focusList} mode={studyMode} start={setStudyMode}
+    back={studyMode ? endStudy : () => setActiveListId(null)} progress={progress} record={recordResult}
+    toggle={toggleFavorite} favorites={favorites}/>
   if (activeList) {
     const isSpecialList = ['daily-review', 'favorite-words', 'trouble-words'].includes(activeListId)
     return <main className="app-shell detail-shell">
@@ -139,7 +163,7 @@ function App() {
   return <main className="app-shell">
     <header className="topbar"><div className="brand-mark">K</div><span>KelimeKart</span></header>
     {exitHint && <div className="exit-hint">Çıkmak için geri tuşuna tekrar bas</div>}
-    <section className="welcome"><p className="eyebrow">KELİME LİSTELERİM</p><h1>Kelime<br />kartlarım.</h1><p className="description">Bir liste seç, kartlarını çevir ve çalış.</p></section>
+    <section className="welcome"><h1>Kelime kartlarım</h1></section>
     <section className="daily-goal"><span>BUGÜNKÜ HEDEF</span><strong>{Math.min(studiedToday, 15)} <i>/ 15 kelime</i></strong><div><b style={{ width: `${Math.min(studiedToday / 15 * 100, 100)}%` }} /></div><small>{studiedToday >= 15 ? 'Bugünkü hedef tamam, kral! ✦' : `${15 - studiedToday} kelime daha, hedef biter.`}</small></section>
     {dailyReviewList.words.length > 0 && <section className="review-section"><button className="review-card" onClick={() => setActiveListId('daily-review')}><span>BUGÜNÜN TEKRARI</span><strong>{dailyReviewList.words.length} kelime seni bekliyor</strong><b>Başla →</b></button></section>}
     {troubleList.words.length > 0 && <section className="review-section"><button className="review-card trouble-card" onClick={() => setActiveListId('trouble-words')}><span>✦ YANLIŞ DEFTERİ</span><strong>{troubleList.words.length} kelimeye tekrar bak</strong><b>Hallet →</b></button></section>}
