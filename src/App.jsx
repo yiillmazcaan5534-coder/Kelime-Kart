@@ -19,6 +19,7 @@ import { midtermList } from './midtermWords'
 import { getMasteredCount, getWordKey, loadProgress, saveProgress, updateWordProgress } from './progress'
 
 import Focus from './Focus.jsx'
+import Grammar from './Grammar.jsx'
 import { focusList } from './focus'
 
 const retired = [
@@ -73,6 +74,14 @@ function loadFavorites() { try { return JSON.parse(localStorage.getItem(favorite
 function App() {
   const [lists, setLists] = useState(loadLists)
   const [activeListId, setActiveListId] = useState(null)
+  const [grammar,setGrammar]=useState(false)
+  const grammarBack=useRef(null)
+  function addGrammarWord(word){
+    if(lists.some(l=>l.words.some(w=>w.english.trim().toLowerCase()===word.english.toLowerCase()))) return 'Bu kelime zaten listelerinde.'
+    const id='grammar-words'
+    setLists(old=>old.some(l=>l.id===id)?old.map(l=>l.id===id?{...l,words:[...l.words,word]}:l):[...old,{id,title:'Grammar • Kelimelerim',accent:'green',words:[word]}])
+    return 'Grammar • Kelimelerim listesine eklendi.'
+  }
   const [studyMode, setStudyMode] = useState(null)
   const [isCreatingList, setIsCreatingList] = useState(false)
   const [listName, setListName] = useState('')
@@ -101,6 +110,7 @@ function App() {
     let listener
     const register = async () => {
       listener = await NativeApp.addListener('backButton', () => {
+        if(grammarBack.current){grammarBack.current();return}
         if (studyMode) { setStudyMode(null); return }
         if (isCreatingList) { setIsCreatingList(false); return }
         if (activeListId) { setActiveListId(null); return }
@@ -160,8 +170,9 @@ function App() {
     </main>
   }
 
+  if(grammar)return <Grammar backRef={grammarBack} addWord={addGrammarWord} exit={()=>setGrammar(false)}/>
   return <main className="app-shell">
-    <header className="topbar"><div className="brand-mark">K</div><span>KelimeKart</span></header>
+    <header className="topbar"><div className="brand-mark">K</div><span>KelimeKart</span><button className="grammar-tab" onClick={()=>{setGrammar(true);window.scrollTo(0,0)}}>Grammar →</button></header>
     {exitHint && <div className="exit-hint">Çıkmak için geri tuşuna tekrar bas</div>}
     <section className="welcome"><h1>Kelime kartlarım</h1></section>
     <section className="daily-goal"><span>BUGÜNKÜ HEDEF</span><strong>{Math.min(studiedToday, 15)} <i>/ 15 kelime</i></strong><div><b style={{ width: `${Math.min(studiedToday / 15 * 100, 100)}%` }} /></div><small>{studiedToday >= 15 ? 'Bugünkü hedef tamam, kral! ✦' : `${15 - studiedToday} kelime daha, hedef biter.`}</small></section>

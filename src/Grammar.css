@@ -1,0 +1,224 @@
+.grammar-tab {
+  margin-left: auto;
+  background: #c7eaff;
+  color: #082340;
+  font-weight: 700;
+  border: 0;
+  border-radius: 14px;
+  padding: 12px 17px;
+}
+.grammar {
+  --bg: #07172e;
+  --panel: #102943;
+  --ink: #edf6ff;
+  --sub: #aec7df;
+  --line: #31506a;
+  --blue: #95d3ff;
+  --green: #70e6b4;
+  --red: #ff989d;
+  --orange: #ffb37c;
+  --purple: #d4b2ff;
+  --yellow: #ffea91;
+  --gold: #ffc344;
+  min-height: 100dvh;
+  background:
+    radial-gradient(ellipse 90% 380px at 90% 0, #3989d42e, transparent),
+    var(--bg);
+  color: var(--ink);
+  padding: 26px max(18px, calc((100vw - 680px) / 2)) 80px;
+  font-size: 17px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+  color-scheme: dark;
+}
+.grammar.light {
+  --bg: #eff6fc;
+  --panel: white;
+  --ink: #102840;
+  --sub: #435d79;
+  --line: #cbdcee;
+  --blue: #005fac;
+  --green: #007451;
+  --red: #bc192c;
+  --orange: #a74700;
+  --purple: #7034a6;
+  --yellow: #796900;
+  --gold: #915901;
+  color-scheme: light;
+}
+.grammar header,
+.grammar .timer,
+.grammar .graph {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: space-between;
+}
+.grammar .timer {
+  justify-content: flex-end;
+  font-size: 14px;
+  margin: 16px 0;
+  color: var(--sub);
+}
+.grammar h1 {
+  font-size: clamp(30px, 7vw, 46px);
+  line-height: 1.14;
+  margin: 24px 0;
+}
+.grammar h2 {
+  font-size: 25px;
+  letter-spacing: -0.5px;
+  line-height: 1.35;
+}
+.grammar button,
+.grammar input,
+.grammar select,
+.grammar textarea {
+  font: inherit;
+  background: var(--panel);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  padding: 10px 12px;
+  min-height: 44px;
+  border-radius: 14px;
+  max-width: 100%;
+  margin: 3px 0;
+}
+.grammar button {
+  font-weight: 650;
+  cursor: pointer;
+}
+.grammar button:disabled {
+  opacity: 0.5;
+}
+.grammar input,
+.grammar select,
+.grammar textarea,
+.grammar .opt,
+.grammar .hero,
+.grammar .resume {
+  display: block;
+  width: 100%;
+  margin: 10px 0;
+}
+.grammar section,
+.grammar details,
+.grammar .topic {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 7px;
+  text-align: left;
+  margin: 14px 0;
+  border: 1px solid var(--line);
+  padding: 18px;
+  border-radius: 21px;
+  background: var(--panel);
+  width: 100%;
+}
+.grammar details {
+  display: block;
+}
+.grammar summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+.grammar p,
+.grammar h3 {
+  margin: 9px 0;
+}
+.grammar .hero {
+  background: #bce3ff;
+  color: #072544;
+  padding: 16px;
+}
+.grammar .resume,
+.grammar .blue,
+.grammar .tiles small {
+  color: var(--blue);
+}
+.grammar .tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 18px 0;
+}
+.grammar .tiles button {
+  text-align: left;
+  display: grid;
+  align-content: space-between;
+  gap: 9px;
+  padding: 16px;
+  min-height: 109px;
+  border-radius: 20px;
+  line-height: 1.3;
+}
+.grammar small {
+  color: var(--sub);
+}
+.grammar .ok {
+  color: var(--green);
+}
+.grammar .warn {
+  color: var(--orange);
+}
+.grammar .bad {
+  color: var(--red);
+}
+.grammar .purple {
+  color: var(--purple);
+}
+.grammar .yellow {
+  color: var(--yellow);
+}
+.grammar .gold {
+  color: var(--gold);
+}
+.grammar progress {
+  display: block;
+  accent-color: var(--blue);
+  width: 100%;
+  height: 10px;
+  margin: 6px 0;
+}
+.grammar .graph progress {
+  width: 60%;
+}
+.grammar .term {
+  display: inline;
+  min-height: 0;
+  border: 0;
+  border-radius: 0;
+  border-bottom: 1px dotted var(--sub);
+  padding: 0;
+  margin: 0;
+  background: transparent;
+}
+.grammar .line {
+  min-height: 65px;
+  border-bottom: 1px dashed var(--line);
+}
+.grammar .veil {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  background: #010e21ad;
+  display: grid;
+  place-items: center;
+  padding: 18px;
+}
+.grammar .veil section {
+  max-width: 470px;
+  max-height: 85dvh;
+  overflow: auto;
+}
+.grammar button:hover {
+  border-color: var(--blue);
+}
+.grammar button:focus-visible {
+  outline: 3px solid var(--blue);
+}
+@media (min-width: 800px) {
+  .grammar .tiles {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
